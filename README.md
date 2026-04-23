@@ -1,50 +1,95 @@
-# Sales-Analytics-Dashboard-BigQuery
+# Sales Analytics Dashboard (GCP + BigQuery)
 
-# Sales Analytics Dashboard using Google BigQuery
+Production-ready starter kit for running sales analytics metrics in **Google BigQuery**, exporting outputs to CSV artifacts, and wiring the project into CI/CD.
 
-This project demonstrates the creation of a sales analytics dashboard using Google BigQuery to analyze sales data, retrieve insights using SQL queries, and visualize results.
+## What Was Improved
 
-## Project Overview
+- Converted the project from static example SQL into a runnable Python package with CLI.
+- Added environment-based configuration and validation.
+- Added reusable SQL metric templates.
+- Added test suite and linting.
+- Added Docker image for deployment.
+- Added GitHub Actions CI pipeline.
 
-The goal of this project is to build a sales analytics dashboard that provides valuable insights into sales data. The project utilizes Google BigQuery to store and analyze the sales data and Jupyter Notebook for generating visualizations based on the SQL query results.
+## Repository Structure
 
-## Project Structure
+```text
+.
+├── src/sales_analytics/        # Application code (CLI, config, query execution)
+├── sql/metrics/                # Metric SQL templates
+├── tests/                      # Unit tests
+├── .github/workflows/ci.yml    # CI checks (ruff + pytest)
+├── Dockerfile                  # Containerized runtime
+├── pyproject.toml              # Packaging + dependencies
+└── .env.example                # Runtime configuration template
+```
 
-- `sample_sales_data.csv`: Sample sales data in CSV format.
-- `sql_queries.sql`: SQL queries for retrieving insights from the sales data.
-- `sales_visualizations.ipynb`: Jupyter Notebook with visualizations based on SQL query results.
+## Quick Start
 
-## Prerequisites
+### 1) Configure environment
 
-- Google Cloud Platform account with BigQuery enabled.
-- Sample sales dataset (`sample_sales_data.csv`) loaded into BigQuery.
+```bash
+cp .env.example .env
+# then edit .env with your real values
+```
 
-## Setup
+Required settings:
 
-1. Load the sample sales data (`sample_sales_data.csv`) into BigQuery.
-2. Run the SQL queries from `sql_queries.sql` in BigQuery to retrieve insights.
-3. Open `sales_visualizations.ipynb` in Jupyter Notebook to explore visualizations.
+- `GOOGLE_CLOUD_PROJECT`
+- `BIGQUERY_DATASET`
+- `BIGQUERY_TABLE`
 
-## SQL Queries
+Optional:
 
-The `sql_queries.sql` file contains a variety of SQL queries for retrieving insights from the sales data. These queries cover aspects such as revenue analysis, customer behavior, sales trends, and more. The queries are designed to provide a comprehensive view of the data and facilitate data-driven decision-making.
+- `BIGQUERY_LOCATION` (default `US`)
+- `OUTPUT_DIR` (default `outputs`)
 
-## Visualizations
+### 2) Install dependencies
 
-The `sales_visualizations.ipynb` Jupyter Notebook contains visualizations based on the SQL query results. It uses Python libraries like Matplotlib and Seaborn to create informative charts and graphs that help interpret the insights obtained from the data.
+```bash
+python -m pip install -e .[dev]
+```
 
-## Resources
+### 3) Validate configuration
 
-- [Google Cloud Console](https://console.cloud.google.com/)
-- [Google BigQuery Documentation](https://cloud.google.com/bigquery/docs)
-- [Jupyter Notebook Documentation](https://jupyter.org/documentation)
-- [Matplotlib Documentation](https://matplotlib.org/stable/contents.html)
-- [Seaborn Documentation](https://seaborn.pydata.org/tutorial.html)
+```bash
+sales-analytics validate-config
+```
+
+### 4) Run all metrics
+
+```bash
+sales-analytics run-metrics
+```
+
+Each metric query writes one CSV file into `OUTPUT_DIR`.
+
+## Available Commands
+
+- `sales-analytics validate-config`
+- `sales-analytics run-metrics --sql-dir sql/metrics`
+
+## Local Quality Checks
+
+```bash
+make lint
+make test
+```
+
+## Docker Usage
+
+```bash
+docker build -t sales-analytics:latest .
+docker run --rm --env-file .env sales-analytics:latest
+```
+
+## Production Recommendations
+
+- Use a dedicated BigQuery service account with least-privilege IAM.
+- Store secrets in Secret Manager or your CI/CD secret store (not in `.env` committed files).
+- Schedule `sales-analytics run-metrics` via Cloud Run Jobs, Cloud Composer, or CI cron.
+- Push generated CSV outputs to GCS for downstream dashboards.
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-## Acknowledgments
-
-This project was created as an educational endeavor to demonstrate the power of Google BigQuery and data visualization in generating valuable insights from sales data.
+MIT

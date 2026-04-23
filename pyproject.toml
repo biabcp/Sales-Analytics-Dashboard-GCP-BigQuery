@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sales-analytics-dashboard"
+version = "0.1.0"
+description = "Production-ready BigQuery sales analytics pipeline"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{name = "Sales Analytics Team"}]
+dependencies = [
+  "google-cloud-bigquery>=3.25.0",
+  "pydantic-settings>=2.5.2",
+  "python-dotenv>=1.0.1",
+  "pandas>=2.2.2",
+  "typer>=0.12.5",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.2",
+  "ruff>=0.6.5",
+]
+
+[project.scripts]
+sales-analytics = "sales_analytics.cli:app"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
